@@ -1,8 +1,0 @@
-model Materia {
-    id String @id @default(uuid())
-    nome String 
-    usuarioId String 
-    usuario   Usuario @relation(fields: [usuarioId], references: [id])
-    topicos Topico[]
-
-}
