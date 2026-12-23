@@ -1,158 +1,60 @@
-# Study AI
+# StudyAI
 
-Plataforma de organização e acompanhamento de estudos. O objetivo é ajudar estudantes a gerenciar matérias, tópicos, metas, sessões de estudo, provas e disponibilidade semanal — com suporte futuro a recomendações inteligentes via IA.
+Plataforma web que ajuda universitários e autodidatas a organizar os estudos: matérias, tópicos, sessões de estudo e progresso. Versões futuras terão cronogramas e um assistente com IA.
 
-> **Status:** em desenvolvimento. A base do backend e o modelo de dados já existem, mas a aplicação ainda não está funcional de ponta a ponta.
+> **Status:** em desenvolvimento. A base do back-end está pronta; as funcionalidades ainda não.
 
----
+## Tecnologias
 
-## Visão geral
+| Parte | Tecnologias | Situação |
+|---|---|---|
+| `backend-node` | Node.js, TypeScript, Fastify, Zod, Prisma, PostgreSQL | Em desenvolvimento |
+| Front-end | React, Vite, Tailwind CSS | Não iniciado |
 
-O StudyFlow AI é dividido em dois pacotes:
+## Como rodar o back-end
 
-| Pacote | Stack | Status |
-|--------|-------|--------|
-| `backend-node` | Node.js, TypeScript, Fastify, Prisma, PostgreSQL | Em progresso |
-| `frontend-react` | React (planejado) | Não iniciado |
+Você precisa do [Node.js](https://nodejs.org/) 24 ou mais recente e do [Docker](https://www.docker.com/).
 
----
-
-## Funcionalidades planejadas
-
-- **Usuários** — cadastro, autenticação e perfil
-- **Matérias e tópicos** — organização do conteúdo de estudo
-- **Metas** — horas-alvo e prazos por tópico
-- **Sessões de estudo** — registro de horários e anotações
-- **Provas** — datas, dificuldade, notas e tópicos cobrados
-- **Disponibilidade** — janelas de estudo por dia da semana
-- **IA** — sugestões de cronograma e priorização (futuro)
-
----
-
-## O que já foi feito
-
-### Backend
-
-- Modelagem do banco de dados com Prisma (PostgreSQL)
-- Migração inicial aplicável via Prisma Migrate
-- Estrutura modular por domínio (`controller` → `service` → `repository`)
-- Módulo de **usuário** parcialmente implementado:
-  - Repository com CRUD completo
-  - Service com hash de senha (`bcryptjs`)
-  - Controller com endpoint de criação
-- Tratamento básico de erros (`ConflictError`)
-
-### Ainda pendente
-
-- Configuração e inicialização do servidor Fastify (`server.ts` vazio)
-- Rotas REST para os demais módulos (pastas criadas, sem código)
-- Autenticação (JWT ou similar)
-- Scripts `dev` / `build` no `package.json`
-- Frontend React
-- Integração com IA
-
----
-
-## Modelo de dados
-
-```
-Usuario
-  ├── Materia
-  │     └── Topico
-  │           ├── Meta
-  │           ├── SessaoEstudo
-  │           └── ProvaTopico ←→ Prova
-  └── DisponibilidadeEstudo
-```
-
-**Entidades principais:**
-
-| Entidade | Descrição |
-|----------|-----------|
-| `Usuario` | Nome, e-mail e senha |
-| `Materia` | Disciplina vinculada ao usuário |
-| `Topico` | Assunto dentro de uma matéria |
-| `Meta` | Horas-alvo e data limite por tópico |
-| `SessaoEstudo` | Registro de estudo com horário e anotações |
-| `Prova` | Prova com data, dificuldade e nota |
-| `DisponibilidadeEstudo` | Horários disponíveis por dia da semana |
-
----
-
-## Estrutura do projeto
-
-```
-StudyFlow AI/
-├── backend-node/
-│   ├── prisma/
-│   │   ├── models/          # Schemas Prisma por entidade
-│   │   └── migrations/      # Migrações do banco
-│   └── src/
-│       ├── modules/         # Módulos por domínio
-│       ├── errors/          # Erros customizados
-│       ├── prisma.ts        # Cliente Prisma
-│       └── server.ts        # Entrada da API (a configurar)
-└── frontend-react/          # Interface (a iniciar)
-```
-
----
-
-## Pré-requisitos
-
-- [Node.js](https://nodejs.org/) 18+
-- [PostgreSQL](https://www.postgresql.org/)
-- npm ou yarn
-
----
-
-## Como rodar (backend)
+Na raiz do projeto, suba o banco de dados:
 
 ```bash
-# 1. Entrar na pasta do backend
-cd backend-node
-
-# 2. Instalar dependências
-npm install
-
-# 3. Configurar variáveis de ambiente
-# Crie um arquivo .env na raiz de backend-node com:
-# DATABASE_URL="postgresql://usuario:senha@localhost:5432/studyflow"
-
-# 4. Gerar o client Prisma e aplicar migrações
-npx prisma generate
-npx prisma migrate dev
-
-# 5. Iniciar o servidor (após configurar server.ts e scripts no package.json)
-# npm run dev
+docker compose up -d --wait
 ```
 
----
+Depois, entre na pasta do back-end e inicie a API:
 
-## Stack técnica
+```bash
+cd backend-node
+npm install
+cp .env.example .env
+npm run dev
+```
 
-**Backend**
-- **Fastify** — servidor HTTP
-- **Prisma 7** — ORM e migrações
-- **PostgreSQL** — banco de dados
-- **bcryptjs** — hash de senhas
-- **TypeScript** — tipagem estática
+Abra <http://localhost:3333/health>. A resposta deve ser `{"status":"ok"}`.
 
-**Frontend** *(planejado)*
-- React
+## Comandos do back-end
 
----
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Inicia a API e reinicia a cada mudança |
+| `npm test` | Roda os testes |
+| `npm run typecheck` | Confere os tipos do TypeScript |
+| `npm run build` | Compila para a pasta `dist` |
+| `npm start` | Inicia a versão compilada |
+| `npm run db:migrate` | Cria e aplica migrations |
+| `npm run db:generate` | Gera o client do Prisma |
+| `npm run db:studio` | Abre o banco no navegador |
 
-## Roadmap
+## Organização do código
 
-- [ ] Finalizar servidor Fastify e registrar rotas
-- [ ] Completar CRUD de usuários e demais módulos
-- [ ] Implementar autenticação
-- [ ] Iniciar frontend React
-- [ ] Dashboard de progresso e metas
-- [ ] Integração com IA para sugestão de cronograma
+Cada assunto tem a sua pasta em `backend-node/src/modules`: `auth`, `user`, `subject`, `topic` e `study-session`. As pastas serão criadas junto com cada funcionalidade.
 
----
+| Arquivo do módulo | Responsabilidade |
+|---|---|
+| `routes` | Define os endereços da API |
+| `schema` | Valida os dados recebidos |
+| `controller` | Recebe a requisição e devolve a resposta |
+| `service` | Aplica as regras de negócio |
+| `repository` | Conversa com o banco de dados |
 
-## Licença
-
-A definir.
+As decisões sobre o banco estão em [docs/modelo-de-dados.md](docs/modelo-de-dados.md).

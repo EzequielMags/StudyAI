@@ -1,5 +1,8 @@
 node_modules
-# Keep environment variables out of version control
+dist
+
+# Variáveis de ambiente nunca vão para o Git
 .env
 
-/generated/prisma
+# Gerado pelo Prisma (npm run db:generate)
+/src/generated
