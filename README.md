@@ -4,6 +4,27 @@ Plataforma web que ajuda universitários e autodidatas a organizar os estudos: m
 
 > **Status:** em desenvolvimento. A base do back-end está pronta; as funcionalidades ainda não.
 
+## Funcionalidades
+
+**MVP 1: organizar e registrar os estudos**
+
+- [ ] Conta: cadastro, login em até 2 aparelhos, perfil e exclusão
+- [ ] Matérias, que podem ser arquivadas sem perder o histórico
+- [ ] Tópicos com prioridade e etapa: não iniciado, estudando ou concluído
+- [ ] Sessões de estudo com cronômetro, pausa e registro manual
+- [ ] Dashboard com horas estudadas e progresso por matéria
+
+**MVP 2: planejar**
+
+- [ ] Provas, metas e disponibilidade semanal
+- [ ] Cronograma sugerido por IA, aplicado só depois da confirmação do usuário
+- [ ] Recuperação de senha
+
+**MVP 3: aprender com IA**
+
+- [ ] Assistente de estudos
+- [ ] Resumos e exercícios
+
 ## Tecnologias
 
 | Parte | Tecnologias | Situação |
@@ -45,6 +66,21 @@ Abra <http://localhost:3333/health>. A resposta deve ser `{"status":"ok"}`.
 | `npm run db:generate` | Gera o client do Prisma |
 | `npm run db:studio` | Abre o banco no navegador |
 
+## Estrutura do projeto
+
+```text
+StudyAI/
+├── backend-node/
+│   ├── prisma/            tabelas e migrations
+│   └── src/
+│       ├── errors/        erros e respostas de erro
+│       ├── app.ts         monta a API
+│       ├── env.ts         valida as variáveis de ambiente
+│       └── server.ts      inicia a API
+├── docs/                  decisões do projeto
+└── docker-compose.yml     banco de dados local
+```
+
 ## Organização do código
 
 Cada assunto tem a sua pasta em `backend-node/src/modules`: `auth`, `user`, `subject`, `topic` e `study-session`. As pastas serão criadas junto com cada funcionalidade.
@@ -57,4 +93,18 @@ Cada assunto tem a sua pasta em `backend-node/src/modules`: `auth`, `user`, `sub
 | `service` | Aplica as regras de negócio |
 | `repository` | Conversa com o banco de dados |
 
-As decisões sobre o banco estão em [docs/modelo-de-dados.md](docs/modelo-de-dados.md).
+## Banco de dados
+
+Modelo planejado para o MVP 1:
+
+```mermaid
+erDiagram
+    User ||--o{ RefreshToken : "conecta aparelhos"
+    User ||--o{ Subject : "tem matérias"
+    User ||--o{ StudySession : "registra sessões"
+    Subject ||--o{ Topic : "tem tópicos"
+    Subject ||--o{ StudySession : "recebe sessões"
+    Topic |o--o{ StudySession : "pode ter sessões"
+```
+
+Os campos e as regras de cada tabela estão em [docs/modelo-de-dados.md](docs/modelo-de-dados.md).
